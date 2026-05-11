@@ -31,50 +31,33 @@
 </div>
 
 <script type="module">
-  // Password protection
+  // 🔹 Import Firebase at top level
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
+  import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-database.js";
+
+  // 🔹 Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyDsC5GGUEWzBagQhiEgIet96fRyqElIgWw",
+    authDomain: "anonymouschatters-86252.firebaseapp.com",
+    databaseURL: "https://anonymouschatters-86252-default-rtdb.firebaseio.com",
+    projectId: "anonymouschatters-86252",
+    storageBucket: "anonymouschatters-86252.firebasestorage.app",
+    messagingSenderId: "108101708489",
+    appId: "1:108101708489:web:c564c231a80391409bfb18",
+    measurementId: "G-KVWSMMZJ8C"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const chatRef = ref(db, "messages");
+
   const passwordInput = document.getElementById('passwordInput');
   const passwordBtn = document.getElementById('passwordBtn');
   const passwordError = document.getElementById('passwordError');
   const chatContainer = document.getElementById('chatContainer');
   const passwordContainer = document.getElementById('passwordContainer');
 
-  passwordBtn.addEventListener('click', () => {
-    const entered = passwordInput.value.trim();
-    if (entered === 'Halama') {
-      passwordContainer.style.display = 'none';
-      chatContainer.style.display = 'block';
-      initChat();
-    } else {
-      passwordError.style.display = 'block';
-    }
-  });
-
-  passwordInput.addEventListener('keyup', (e) => {
-    if (e.key === 'Enter') passwordBtn.click();
-  });
-
   function initChat() {
-    // Import Firebase functions
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
-    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-database.js";
-
-    // Your Firebase config
-    const firebaseConfig = {
-      apiKey: "AIzaSyDsC5GGUEWzBagQhiEgIet96fRyqElIgWw",
-      authDomain: "anonymouschatters-86252.firebaseapp.com",
-      databaseURL: "https://anonymouschatters-86252-default-rtdb.firebaseio.com",
-      projectId: "anonymouschatters-86252",
-      storageBucket: "anonymouschatters-86252.firebasestorage.app",
-      messagingSenderId: "108101708489",
-      appId: "1:108101708489:web:c564c231a80391409bfb18",
-      measurementId: "G-KVWSMMZJ8C"
-    };
-
-    // Initialize Firebase
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const chatRef = ref(db, "messages");
-
     const chatDiv = document.getElementById('chat');
     const messageInput = document.getElementById('message');
     const sendBtn = document.getElementById('sendBtn');
@@ -109,6 +92,22 @@
       if (e.key === 'Enter') sendMessage();
     });
   }
+
+  function checkPassword() {
+    const entered = passwordInput.value.trim();
+    if (entered === 'Halama') {
+      passwordContainer.style.display = 'none';
+      chatContainer.style.display = 'block';
+      initChat();
+    } else {
+      passwordError.style.display = 'block';
+    }
+  }
+
+  passwordBtn.addEventListener('click', checkPassword);
+  passwordInput.addEventListener('keyup', (e) => {
+    if (e.key === 'Enter') checkPassword();
+  });
 </script>
 
 </body>
