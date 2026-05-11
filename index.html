@@ -17,31 +17,35 @@
 <h1>Anonymous Chat Room</h1>
 <div id="chat"></div>
 <input type="text" id="message" placeholder="Type a message..." />
-<button onclick="sendMessage()">Send</button>
+<button id="sendBtn">Send</button>
 
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/10.3.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.3.0/firebase-database-compat.js"></script>
-<script>
-  // 🔹 Replace with your Firebase config
+<script type="module">
+  // Import Firebase functions
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
+  import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-database.js";
+
+  // Your Firebase config
   const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    databaseURL: "https://YOUR_PROJECT.firebaseio.com",
-    projectId: "YOUR_PROJECT",
-    storageBucket: "YOUR_PROJECT.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: "AIzaSyDsC5GGUEWzBagQhiEgIet96fRyqElIgWw",
+    authDomain: "anonymouschatters-86252.firebaseapp.com",
+    databaseURL: "https://anonymouschatters-86252-default-rtdb.firebaseio.com",
+    projectId: "anonymouschatters-86252",
+    storageBucket: "anonymouschatters-86252.firebasestorage.app",
+    messagingSenderId: "108101708489",
+    appId: "1:108101708489:web:c564c231a80391409bfb18",
+    measurementId: "G-KVWSMMZJ8C"
   };
 
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
-  const chatRef = db.ref('messages');
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const chatRef = ref(db, "messages");
 
   const chatDiv = document.getElementById('chat');
   const messageInput = document.getElementById('message');
+  const sendBtn = document.getElementById('sendBtn');
 
-  // 🔹 Pick a name once
+  // Pick a name once
   let userName = localStorage.getItem('chatName');
   if (!userName) {
     userName = prompt("Choose your chat name (will be remembered on this browser):") || "Anonymous";
@@ -49,7 +53,7 @@
   }
 
   // Listen for new messages
-  chatRef.on('child_added', (snapshot) => {
+  onChildAdded(chatRef, (snapshot) => {
     const data = snapshot.val();
     const msg = document.createElement('div');
     msg.className = 'msg';
@@ -58,14 +62,15 @@
     chatDiv.scrollTop = chatDiv.scrollHeight;
   });
 
+  // Send message
   function sendMessage() {
     const text = messageInput.value.trim();
     if (!text) return;
-    chatRef.push({ name: userName, text });
+    push(chatRef, { name: userName, text });
     messageInput.value = '';
   }
 
-  // Send message on Enter key
+  sendBtn.addEventListener('click', sendMessage);
   messageInput.addEventListener('keyup', (e) => {
     if (e.key === 'Enter') sendMessage();
   });
